@@ -1,0 +1,33 @@
+# ---- 本地密钥 / 环境配置 ----
+.env
+.env.local
+
+# ---- Java / Maven ----
+backend/target/
+*.class
+*.jar
+*.log
+
+# ---- Node / Vite ----
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# ---- 本机构建 / 安装残留（Docker Desktop 安装包等，体积很大）----
+installers/
+.dsh/
+.xcx/
+.cp*/
+.d1.html
+.d2.html
+.e1.txt
+.e2.txt
+pet-before.png
+
+# ---- IDE / 系统 ----
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
