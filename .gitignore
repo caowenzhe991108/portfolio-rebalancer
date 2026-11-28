@@ -31,3 +31,6 @@ pet-before.png
 .vscode/
 .DS_Store
 Thumbs.db
+.cdp*/
+.probe*.ps1
+.diag*.ps1

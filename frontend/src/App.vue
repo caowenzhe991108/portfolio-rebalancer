@@ -26,8 +26,12 @@ const route = useRoute()
 
     <main class="app-main">
       <router-view v-slot="{ Component }">
+        <!-- 包一层单元素容器：各视图模板是多根节点，transition 只能有一个子元素，
+             否则 out-in 过渡时旧视图淡出后新视图不会挂载，切换 tab 会白屏 -->
         <transition name="fade" mode="out-in">
-          <component :is="Component" />
+          <div :key="route.path" class="route-view">
+            <component :is="Component" />
+          </div>
         </transition>
       </router-view>
     </main>
