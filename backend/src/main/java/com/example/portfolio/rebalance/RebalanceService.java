@@ -197,7 +197,7 @@ public class RebalanceService {
     }
 
     private String buildConfirmMessage(BigDecimal monthlyTradeTotal) {
-        return "当前额度已达 ¥" + monthlyTradeTotal.setScale(MONEY_SCALE, RoundingMode.HALF_UP).toPlainString()
+        return "当前额度已达 " + monthlyTradeTotal.setScale(MONEY_SCALE, RoundingMode.HALF_UP).toPlainString()
                 + "，需避免超额扣费，是否继续计算？";
     }
 

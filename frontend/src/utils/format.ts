@@ -1,15 +1,15 @@
-/** 金额格式化：¥1,234.56 */
+/** 金额格式化：1,234.56（千分位、两位小数，不显示货币符号） */
 export function money(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
     return '-'
   }
-  return `¥${Number(value).toLocaleString('zh-CN', {
+  return Number(value).toLocaleString('zh-CN', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`
+  })
 }
 
-/** 带正负号的调仓金额：+¥1,234.56 / -¥500.00 */
+/** 带正负号的调仓金额：+1,234.56 / -500.00 */
 export function signedMoney(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
     return '-'

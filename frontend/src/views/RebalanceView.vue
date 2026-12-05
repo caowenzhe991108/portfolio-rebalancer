@@ -206,7 +206,7 @@ onMounted(load)
 
     <div class="quota-row">
       <label class="quota-field">
-        <span class="quota-label">月度交易总额（元）</span>
+        <span class="quota-label">月度交易总额</span>
         <el-input-number
           v-model="quota.monthlyTradeTotal"
           :min="0"
@@ -219,7 +219,7 @@ onMounted(load)
         />
       </label>
       <label class="quota-field">
-        <span class="quota-label">提醒阈值（元）</span>
+        <span class="quota-label">提醒阈值</span>
         <el-input-number
           v-model="quota.reminderThreshold"
           :min="0"
@@ -277,7 +277,7 @@ onMounted(load)
       <el-table-column label="目标仓位" width="110">
         <template #default="{ row }">{{ percent(row.weight) }}</template>
       </el-table-column>
-      <el-table-column label="当前市值（元）" min-width="210">
+      <el-table-column label="当前市值" min-width="210">
         <template #default="{ row }">
           <el-input-number
             v-model="values[row.stockCode]"
