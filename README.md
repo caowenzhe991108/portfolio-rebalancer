@@ -8,6 +8,10 @@
 - 后端：Spring Boot 3.3 + Spring Web / Data JPA / Validation / Actuator + Flyway
 - 数据库：MySQL 8.0（utf8mb4，数据卷持久化，带健康检查）
 
+![概览页](docs/screenshots/overview.png)
+
+📖 **[图文简介：五张界面截图与完整使用说明 →](docs/项目简介.md)**
+
 ---
 
 ## 1. 功能
