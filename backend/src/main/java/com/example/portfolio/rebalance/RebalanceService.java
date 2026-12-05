@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
  * 1. 目标市值 = 当前总市值 × 目标仓位占比；
  * 2. 调仓金额 = 目标市值 − 当前市值（正数买入，负数卖出），按分四舍五入；
  * 3. 舍入产生的分位残差补到最后一行，保证买入总额与卖出总额相等；
- * 4. 月度交易总额低于提醒阈值时先返回提醒，确认后才落库。
+ * 4. 月度交易总额高于提醒阈值时先返回提醒，确认后才落库。
  */
 @Service
 @Transactional(readOnly = true)
@@ -63,7 +63,7 @@ public class RebalanceService {
 
         AccountSetting setting = settingService.current();
         boolean warningActive = setting.getMonthlyTradeTotal()
-                .compareTo(setting.getReminderThreshold()) < 0;
+                .compareTo(setting.getReminderThreshold()) > 0;
         if (warningActive && !Boolean.TRUE.equals(request.confirm())) {
             return RebalanceResponse.warning(
                     buildConfirmMessage(setting.getMonthlyTradeTotal()),

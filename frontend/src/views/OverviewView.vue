@@ -46,7 +46,7 @@ const stats = computed(() => [
   {
     label: '提醒阈值',
     value: settings.value ? money(settings.value.reminderThreshold) : '-',
-    hint: settings.value?.warningActive ? '低于阈值，计算前会弹窗提醒' : '额度充足，不会触发提醒',
+    hint: settings.value?.warningActive ? '高于阈值，计算前会弹窗提醒' : '未超阈值，不会触发提醒',
   },
 ])
 

@@ -41,7 +41,7 @@ public class SettingService {
 
     private SettingResponse toResponse(AccountSetting setting) {
         boolean warningActive = setting.getMonthlyTradeTotal()
-                .compareTo(setting.getReminderThreshold()) < 0;
+                .compareTo(setting.getReminderThreshold()) > 0;
         return new SettingResponse(
                 setting.getMonthlyTradeTotal(),
                 setting.getReminderThreshold(),

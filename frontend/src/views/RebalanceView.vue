@@ -48,7 +48,7 @@ const totalMarketValue = computed(() =>
   holdings.value.reduce((sum, holding) => sum + holding.marketValue, 0),
 )
 
-const warningActive = computed(() => quota.monthlyTradeTotal < quota.reminderThreshold)
+const warningActive = computed(() => quota.monthlyTradeTotal > quota.reminderThreshold)
 const quotaDirty = computed(
   () =>
     settings.value !== null &&
@@ -154,7 +154,7 @@ async function calculate(confirmed = false) {
       }
       try {
         await ElMessageBox.confirm(
-          response.confirmMessage || '当前额度较低，需避免超额扣费，是否继续计算？',
+          response.confirmMessage || '当前额度已达阈值，需避免超额扣费，是否继续计算？',
           '额度提醒',
           {
             confirmButtonText: '继续计算',
@@ -176,7 +176,7 @@ async function calculate(confirmed = false) {
       settings.value.monthlyTradeTotal = response.monthlyTradeTotal
       settings.value.reminderThreshold = response.reminderThreshold
       settings.value.warningActive =
-        response.monthlyTradeTotal < response.reminderThreshold
+        response.monthlyTradeTotal > response.reminderThreshold
     }
     ElMessage.success('再平衡计算完成，本次记录已保存')
   } finally {
@@ -232,7 +232,7 @@ onMounted(load)
         />
       </label>
       <el-tag :type="warningActive ? 'warning' : 'success'" effect="light" class="quota-tag">
-        {{ warningActive ? '低于阈值，计算前弹窗确认' : '额度充足，直接计算' }}
+        {{ warningActive ? '已超阈值，计算前弹窗确认' : '未超阈值，直接计算' }}
       </el-tag>
     </div>
 
@@ -242,11 +242,11 @@ onMounted(load)
       show-icon
       :closable="false"
       class="quota-alert"
-      title="本月交易总额低于提醒阈值"
+      title="本月交易总额已高于提醒阈值"
     >
       <template #default>
         当前额度已达 {{ money(quota.monthlyTradeTotal) }}，提醒阈值
-        {{ money(quota.reminderThreshold) }}，计算前会提醒避免超额扣费；也可先把月度交易总额调到阈值以上。
+        {{ money(quota.reminderThreshold) }}，计算前会提醒避免超额扣费；也可以把提醒阈值调到当前额度以上。
       </template>
     </el-alert>
   </div>
