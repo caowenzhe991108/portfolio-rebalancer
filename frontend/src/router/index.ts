@@ -28,12 +28,6 @@ const router = createRouter({
       meta: { title: '历史记录' },
     },
     {
-      path: '/settings',
-      name: 'settings',
-      component: () => import('../views/SettingsView.vue'),
-      meta: { title: '设置' },
-    },
-    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
     },

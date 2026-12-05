@@ -7,6 +7,7 @@ import {
   fetchPositions,
   fetchRecords,
   fetchSettings,
+  saveSettings,
   type AccountSetting,
   type HoldingInput,
   type RebalanceRecord,
@@ -25,11 +26,16 @@ const router = useRouter()
 
 const positions = ref<TargetPosition[]>([])
 const settings = ref<AccountSetting | null>(null)
+const quota = reactive({
+  monthlyTradeTotal: 0,
+  reminderThreshold: 0,
+})
 const previous = ref<RebalanceRecord | null>(null)
 const result = ref<RebalanceRecord | null>(null)
 const values = reactive<Record<string, number>>({})
 const loading = ref(false)
 const calculating = ref(false)
+const savingQuota = ref(false)
 
 const holdings = computed<HoldingInput[]>(() =>
   positions.value.map((position) => ({
@@ -42,7 +48,44 @@ const totalMarketValue = computed(() =>
   holdings.value.reduce((sum, holding) => sum + holding.marketValue, 0),
 )
 
-const warningActive = computed(() => settings.value?.warningActive === true)
+const warningActive = computed(() => quota.monthlyTradeTotal < quota.reminderThreshold)
+const quotaDirty = computed(
+  () =>
+    settings.value !== null &&
+    (Number(settings.value.monthlyTradeTotal) !== Number(quota.monthlyTradeTotal) ||
+      Number(settings.value.reminderThreshold) !== Number(quota.reminderThreshold)),
+)
+
+function applyQuota(setting: AccountSetting) {
+  settings.value = setting
+  quota.monthlyTradeTotal = Number(setting.monthlyTradeTotal)
+  quota.reminderThreshold = Number(setting.reminderThreshold)
+}
+
+async function ensureQuotaSaved(): Promise<boolean> {
+  if (quota.monthlyTradeTotal < 0 || quota.reminderThreshold < 0) {
+    ElMessage.error('月度交易总额与提醒阈值不能为负数')
+    return false
+  }
+  if (!quotaDirty.value) {
+    return true
+  }
+  savingQuota.value = true
+  try {
+    applyQuota(
+      await saveSettings({
+        monthlyTradeTotal: Number(quota.monthlyTradeTotal),
+        reminderThreshold: Number(quota.reminderThreshold),
+      }),
+    )
+    ElMessage.success('额度设置已保存')
+    return true
+  } catch {
+    return false
+  } finally {
+    savingQuota.value = false
+  }
+}
 
 async function load() {
   loading.value = true
@@ -54,6 +97,7 @@ async function load() {
     ])
     positions.value = p
     settings.value = s
+    applyQuota(s)
     previous.value = records[0] ?? null
 
     const lastValues = new Map<string, number>(
@@ -99,6 +143,9 @@ async function calculate(confirmed = false) {
 
   calculating.value = true
   try {
+    if (!confirmed && !(await ensureQuotaSaved())) {
+      return
+    }
     const response = await calculateRebalance(holdings.value, confirmed)
     if (response.requiresConfirmation) {
       if (confirmed) {
@@ -145,25 +192,64 @@ onMounted(load)
     <div>
       <h2 class="page-title">计算再平衡</h2>
       <p class="page-desc">
-        填写每只股票当前的持有市值，点击「计算再平衡」。系统按目标仓位算出每只股票应买入或卖出的金额。
+        先核对月度交易总额与提醒阈值，再填写每只股票当前的持有市值；点击「计算再平衡」后系统按目标仓位算出每只股票应买入或卖出的金额。
       </p>
     </div>
     <el-button text type="primary" @click="router.push('/targets')">调整目标仓位</el-button>
   </div>
 
-  <el-alert
-    v-if="warningActive && settings"
-    type="warning"
-    show-icon
-    :closable="false"
-    class="quota-alert"
-    title="本月交易总额低于提醒阈值"
-  >
-    <template #default>
-      当前额度已达 {{ money(settings.monthlyTradeTotal) }}，提醒阈值
-      {{ money(settings.reminderThreshold) }}，计算前会提醒避免超额扣费。
-    </template>
-  </el-alert>
+  <div class="panel quota-card" v-loading="loading">
+    <div class="card-head">
+      <h3>额度设置</h3>
+      <span class="card-hint">计算时自动保存，全局生效，不用每月重填</span>
+    </div>
+
+    <div class="quota-row">
+      <label class="quota-field">
+        <span class="quota-label">月度交易总额（元）</span>
+        <el-input-number
+          v-model="quota.monthlyTradeTotal"
+          :min="0"
+          :max="99999999999999"
+          :precision="2"
+          :step="100"
+          :disabled="calculating || savingQuota"
+          controls-position="right"
+          class="quota-input"
+        />
+      </label>
+      <label class="quota-field">
+        <span class="quota-label">提醒阈值（元）</span>
+        <el-input-number
+          v-model="quota.reminderThreshold"
+          :min="0"
+          :max="99999999999999"
+          :precision="2"
+          :step="100"
+          :disabled="calculating || savingQuota"
+          controls-position="right"
+          class="quota-input"
+        />
+      </label>
+      <el-tag :type="warningActive ? 'warning' : 'success'" effect="light" class="quota-tag">
+        {{ warningActive ? '低于阈值，计算前弹窗确认' : '额度充足，直接计算' }}
+      </el-tag>
+    </div>
+
+    <el-alert
+      v-if="warningActive"
+      type="warning"
+      show-icon
+      :closable="false"
+      class="quota-alert"
+      title="本月交易总额低于提醒阈值"
+    >
+      <template #default>
+        当前额度已达 {{ money(quota.monthlyTradeTotal) }}，提醒阈值
+        {{ money(quota.reminderThreshold) }}，计算前会提醒避免超额扣费；也可先把月度交易总额调到阈值以上。
+      </template>
+    </el-alert>
+  </div>
 
   <div class="panel input-card" v-loading="loading">
     <div class="card-head">
@@ -299,8 +385,39 @@ onMounted(load)
   gap: 16px;
 }
 
+.quota-card {
+  padding: 18px 22px 14px;
+  margin-bottom: 18px;
+}
+
+.quota-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.quota-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quota-label {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.quota-input {
+  width: 200px;
+}
+
+.quota-tag {
+  margin-bottom: 4px;
+}
+
 .quota-alert {
-  margin-bottom: 16px;
+  margin-top: 14px;
 }
 
 .input-card,

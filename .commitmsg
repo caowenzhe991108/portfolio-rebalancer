@@ -1,0 +1,9 @@
+feat: edit quota settings directly on the rebalance page
+
+- move monthly trade total / reminder threshold inputs from the settings page
+  onto the rebalance page, right above the holdings table
+- saving happens automatically before each calculation when the values changed,
+  so the warning decision always uses the latest quota
+- show a live tag plus a warning banner reflecting the current values
+- drop the standalone settings page, route, nav item and view file
+- update README page list and calculation rules

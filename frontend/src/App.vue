@@ -20,7 +20,6 @@ const route = useRoute()
         <el-menu-item index="/targets">目标持仓</el-menu-item>
         <el-menu-item index="/rebalance">计算再平衡</el-menu-item>
         <el-menu-item index="/records">历史记录</el-menu-item>
-        <el-menu-item index="/settings">设置</el-menu-item>
       </el-menu>
     </header>
 
